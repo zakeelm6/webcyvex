@@ -1,0 +1,5 @@
+# Domaines, IP et CIDR à remplir uniquement dans le fichier local scope.yaml.
+# Les tests et la réconnaissance restent refusés tant qu'aucune cible n'est déclarée.
+domains: []
+ips: []
+cidrs: []

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WebCyvex
+Comment=Recon web CTF/bug bounty assistee par Ollama (local)
+Exec=bash "/home/arthur-leywin/Documents/zake/ctf/webcyvex-app/launch.sh"
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;Security;
+StartupNotify=true

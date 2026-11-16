@@ -1,0 +1,37 @@
+# Les chemins doivent pointer vers les exécutables installés sur cette machine.
+max_output: 20000
+tools:
+  nmap:
+    path: /usr/bin/nmap
+    flags: [-sV, -sT, -Pn, -n, -T2, -T3, -T4, -T5, --top-ports, -p, --open]
+    denied_flags: [-sC, -A, --script, -oN, -oX, -oA, -oG, -oJ]
+    value_flags: [--top-ports, -p]
+    timeout: 120
+    requires_target: true
+  whatweb: {path: /usr/bin/whatweb, flags: [--color=never, --no-errors, -a], denied_flags: [], value_flags: [-a], timeout: 30, requires_target: true}
+  curl: {path: /usr/bin/curl, flags: [-s, -sS, -D, -o, -w, --max-time, -H, -I, --max-redirs, -X], denied_flags: [--config, -K, --proxy, -x, --connect-to, -L], value_flags: [-D, -o, -w, --max-time, -H, --max-redirs, -X], timeout: 30, requires_target: true}
+  ffuf: {path: /usr/bin/ffuf, flags: [-u, -w, -mc, -fc, -fs, -rate, -t, -H, -ac, -s], denied_flags: [], value_flags: [-u, -w, -mc, -fc, -fs, -rate, -t, -H], timeout: 180, requires_target: true}
+  gobuster: {path: /usr/bin/gobuster, flags: [dir, -u, -w, -t, -x, -s, -q, -H], denied_flags: [], value_flags: [-u, -w, -t, -x, -s, -H], timeout: 180, requires_target: true}
+  nuclei: {path: /usr/bin/nuclei, flags: [-u, -rl, -c, -severity, -silent, -timeout, -retries], denied_flags: [-code, -headless, -interactsh-url], value_flags: [-u, -rl, -c, -severity, -timeout, -retries], timeout: 240, requires_target: true}
+  sqlmap: {path: /usr/bin/sqlmap, flags: [-u, --batch, --level, --risk, --dbs, --threads, --host, --ignore-redirects], denied_flags: [--dump, --os-shell, --file-read, --file-write, --sql-shell], value_flags: [-u, --level, --risk, --threads, --host], timeout: 180, requires_target: true}
+  wpscan: {path: /usr/bin/wpscan, flags: [--url, --enumerate, --throttle, --format, --random-user-agent], denied_flags: [--passwords, --plugins-detection], value_flags: [--url, --enumerate, --throttle, --format], timeout: 180, requires_target: true}
+  subfinder: {path: /usr/bin/subfinder, flags: [-d, -silent, -timeout], denied_flags: [], value_flags: [-d, -timeout], timeout: 90, requires_target: true}
+  dig: {path: /usr/bin/dig, flags: [+short, +noall, +answer, A, AAAA, MX, NS, TXT], denied_flags: [], value_flags: [], timeout: 15, requires_target: true}
+  flask-unsign: {path: /usr/local/bin/flask-unsign, flags: [--decode, --cookie], denied_flags: [--unsign, --wordlist, --secret], value_flags: [--cookie], timeout: 15, requires_target: false}
+limits:
+  ffuf:
+    rate: {default: 20, max_without_confirm: 20, max_confirmed: 100}
+    threads: {default: 10, max_without_confirm: 10, max_confirmed: 40}
+  nuclei:
+    rate: {default: 5, max_without_confirm: 5, max_confirmed: 20}
+    concurrency: {default: 5, max_without_confirm: 5, max_confirmed: 10}
+  gobuster:
+    threads: {default: 10, max_without_confirm: 10, max_confirmed: 30}
+  sqlmap:
+    level: {default: 1, max_without_confirm: 1, max_confirmed: 2}
+    risk: {default: 1, max_without_confirm: 1, max_confirmed: 2}
+  nmap:
+    timing: {default: 3, max_without_confirm: 3, max_confirmed: 5}
+  wpscan:
+    throttle_seconds: {default: 2, min_without_confirm: 2, min_confirmed: 1}
+    random_user_agent_default: true
