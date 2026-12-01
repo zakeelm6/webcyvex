@@ -1,5 +1,19 @@
 # WebCyvex — recon web locale (déterministe, sans IA)
 
+## Démarrage rapide
+
+```bash
+git clone https://github.com/zakeelm6/webcyvex.git
+cd webcyvex
+./setup.sh          # installe les outils de recon + dépendances Python, crée scope.yaml
+# déclare tes cibles AUTORISÉES dans scope.yaml, puis :
+./launch.sh         # démarre le serveur local + ouvre la fenêtre
+```
+
+Déjà configuré ? Un seul fichier suffit : **`./launch.sh`** (il crée le venv et installe
+Flask/PyYAML/PyCryptodome automatiquement). Port par défaut **8799**.
+
+
   App locale (Flask + navigateur) qui génère les commandes de recon pour un
   challenge web CTF / bug bounty, et les exécute **sur ton clic** (liste blanche +
   scope). Entièrement déterministe : aucune IA, aucun appel à un modèle.
