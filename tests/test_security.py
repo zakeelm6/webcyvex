@@ -17,6 +17,40 @@ def test_validate_args_and_allowlisted_tool(monkeypatch):
     assert "--level" in sqlargv and "--risk" in sqlargv and "--batch" in sqlargv
 
 
+def test_permissive_mode_allows_unlisted_tools_but_keeps_scope_fail_closed(monkeypatch):
+    monkeypatch.setitem(wc.CONFIG, "unrestricted", True)
+    monkeypatch.setattr(wc.shutil, "which", lambda name: "/usr/bin/echo" if name == "ctf-helper-tool" else None)
+    argv, tool, targets = wc.validate_command("ctf-helper-tool local-input")
+    assert argv == ["/usr/bin/echo", "local-input"] and tool == "ctf-helper-tool" and targets == {}
+
+    def outside_scope(_host):
+        raise wc.Reject("hors scope")
+    monkeypatch.setattr(wc, "resolve_and_check", outside_scope)
+    with pytest.raises(wc.Reject, match="hors scope"):
+        wc.validate_command("ctf-helper-tool https://outside.example/")
+
+
+def test_crypto_api_md5_and_aes_roundtrip_when_dependency_is_installed():
+    client = wc.app.test_client()
+    headers = {"Host": f"127.0.0.1:{wc.PORT}", "X-Token": wc.TOKEN}
+    digest = client.post("/api/crypto", json={"action": "md5", "input": "hello"}, headers=headers)
+    assert digest.status_code == 200 and digest.json["result"] == "5d41402abc4b2a76b9719d911017c592"
+    try:
+        from Crypto.Cipher import AES  # noqa: F401
+    except ImportError:
+        unavailable = client.post("/api/crypto", json={"action": "ecb-encrypt", "input": "hello",
+                                                        "key_hex": "00" * 16}, headers=headers)
+        assert unavailable.status_code == 503
+        return
+    key = "00" * 16
+    encrypted = client.post("/api/crypto", json={"action": "cbc-encrypt", "input": "hello",
+                                                   "key_hex": key, "iv_hex": "11" * 16}, headers=headers)
+    assert encrypted.status_code == 200
+    decrypted = client.post("/api/crypto", json={"action": "cbc-decrypt", "input": encrypted.json["result"],
+                                                   "key_hex": key, "iv_hex": "11" * 16}, headers=headers)
+    assert decrypted.status_code == 200 and decrypted.json["result"] == "hello"
+
+
 def test_test_fixture_redirects_all_app_writes_to_tmp_path():
     assert Path(wc.RESULTS_DIR).is_relative_to(Path(__import__("tempfile").gettempdir()))
     assert Path(wc.AUDIT_PATH).is_relative_to(Path(__import__("tempfile").gettempdir()))
@@ -62,21 +96,6 @@ def test_csp_nonce_and_plan_vuln_normalization(monkeypatch):
     assert 'x" onmouseover="alert(1)' not in r1.get_data(as_text=True)
 
 
-def test_ai_plan_likelihood_is_enum_and_ui_uses_text_nodes(monkeypatch):
-    monkeypatch.setattr(wc,"resolve_and_check",lambda host:["203.0.113.8"])
-    answer={"mode":"exploit","commands":[{"cmd":"curl https://example.test/","tool":"curl","priority":1}],
-            "vulnerabilities":[{"likelihood":"x\" onmouseover=\"alert(1)","type":"XSS","reason":"<img src=x onerror=alert(1)>"}]}
-    monkeypatch.setattr(wc,"ollama",lambda *a,**k:{"response":__import__("json").dumps(answer)})
-    client=wc.app.test_client();headers={"Host":f"127.0.0.1:{wc.PORT}","X-Token":wc.TOKEN}
-    result=client.post("/api/plan",json={"url":"example.test","model":"installed"},headers=headers)
-    vuln=result.json["plan"]["vulnerabilities"][0]
-    assert vuln["likelihood"]=="low"
-    page=client.get("/",headers={"Host":f"127.0.0.1:{wc.PORT}"}).get_data(as_text=True)
-    block=page.split("function renderVulns",1)[1].split("/* ---- analyze ---- */",1)[0]
-    assert "classList.add(\"lk\",level)" in block and 'class="lk ${esc(v.likelihood)}"' not in block
-    assert "payload.textContent=v.starter_payload" in block and "reason.textContent=v.reason" in block
-
-
 def test_scope_host_forms_and_noncanonical_ips(monkeypatch):
     monkeypatch.setattr(wc, "SCOPE", {"domains": ["in.test"], "ips": ["203.0.113.8"], "cidrs": ["2001:db8::/32"]})
     monkeypatch.setattr(wc.socket, "getaddrinfo", lambda *a, **k: [(None,None,None,None,("203.0.113.8",0))])
@@ -98,6 +117,23 @@ def test_dns_change_between_validation_and_run_rejected(monkeypatch,tmp_path):
     monkeypatch.setattr(wc.socket, "getaddrinfo", lambda *a, **k: [(None,None,None,None,(next(calls),0))])
     monkeypatch.setattr(wc.subprocess, "run", lambda *a, **k: pytest.fail("must not execute after DNS change"))
     assert wc.run_command("curl https://in.test/")["blocked"]
+
+
+def test_direct_http_fetch_rejects_dns_rebinding(monkeypatch):
+    monkeypatch.setattr(wc, "resolve_and_check", lambda host: ["203.0.113.4"])
+    monkeypatch.setattr(wc.socket, "getaddrinfo", lambda *a, **k: [(wc.socket.AF_INET, wc.socket.SOCK_STREAM, 6, "", ("198.51.100.5", 80))])
+    with pytest.raises(wc.Reject, match="DNS modifié ou hors scope"):
+        wc._checked_connection_info("in.test", 80)
+
+
+def test_repeater_does_not_auto_add_out_of_scope_host(monkeypatch):
+    monkeypatch.setattr(wc, "SCOPE", {"domains": [], "ips": [], "cidrs": []})
+    monkeypatch.setattr(wc, "resolve_and_check", lambda host: (_ for _ in ()).throw(wc.Reject("hors scope")))
+    client = wc.app.test_client()
+    headers = {"Host": f"127.0.0.1:{wc.PORT}", "X-Token": wc.TOKEN}
+    response = client.post("/api/replay", json={"req": "GET / HTTP/1.1\nHost: outside.example"}, headers=headers)
+    assert response.status_code == 400 and "hors scope" in response.json["error"]
+    assert wc.SCOPE == {"domains": [], "ips": [], "cidrs": []}
 
 
 def test_validated_dns_pinning_for_curl_and_nmap(monkeypatch):

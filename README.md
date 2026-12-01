@@ -1,8 +1,8 @@
-# WebCyvex — recon web locale assistée par Ollama
+# WebCyvex — recon web locale (déterministe, sans IA)
 
   App locale (Flask + navigateur) qui génère les commandes de recon pour un
-  challenge web CTF / bug bounty, les exécute **sur ton clic** (liste blanche +
-  scope), et explique chaque étape via **Ollama en local**.
+  challenge web CTF / bug bounty, et les exécute **sur ton clic** (liste blanche +
+  scope). Entièrement déterministe : aucune IA, aucun appel à un modèle.
 
   ## Périmètre
   Cibles **autorisées uniquement** (CTF, labs, scope bug bounty). Le serveur
@@ -12,9 +12,6 @@
   ```bash
   # Flask : déjà présent sur Kali ; sinon le lanceur crée un venv tout seul.
   sudo apt install -y python3-flask        # optionnel
-  # Ollama (IA locale), si le service n'est pas déjà lancé :
-  ollama serve &
-  # L'application liste les modèles présents avec /api/models.
   # Outils de recon (selon besoin) :
   sudo apt install -y nmap whatweb curl ffuf gobuster nuclei sqlmap wpscan dnsutils seclists
   ```
@@ -27,7 +24,7 @@
   ```
   Ensuite `./launch.sh` ouvre directement la fenêtre native.
   Si `python3-webview` est absent, l'app bascule sur une **fenêtre application Chrome**
-  (`--app`, sans onglets) ; et si Ollama manque, sur un **moteur déterministe** intégré.
+  (`--app`, sans onglets).
 
   ## Lancer
   ```bash
@@ -48,14 +45,26 @@
   2. **Étapes suivantes** : colle tes résultats → commandes ciblées +
     vulnérabilités probables.
   3. **Méthodologie** : checklist des classes de vulns web + payload de départ.
+  4. **Crypto** : Base64/hex, ASCII décimal, UUencode, César, XOR, SHA-256/MD5, RSA brut (p, q, e), AES-ECB/CBC en chiffrement et déchiffrement.
+  5. **Proxy** : capture mitmproxy, filtre des flux, consultation requête/réponse, effacement de l'historique.
 
-  ## Deux natures de contenu (séparées visuellement)
+Les transformations classiques, SHA-256 et RSA s'exécutent dans le navigateur. MD5/AES utilisent
+PyCryptodome via le serveur local; `launch.sh` installe cette dépendance dans son venv si elle manque.
+RSA est implémenté sans padding uniquement pour les exercices CTF; ne l'utilise pas pour protéger des données réelles.
+
+  ## Sortie des commandes
   - **Sortie brute** (bordure verte) : le stdout/stderr réel de la commande.
-  - **Analyse IA** (encadré pointillé + ✦) : l'interprétation générée par Ollama
-    (à quoi ça sert, comment lire, quoi faire ensuite).
 
   ## Sécurité
-  - Les commandes sont séparées avec `shlex` et lancées sans shell ; whitelist stricte dans `config.yaml`.
+  - Les commandes sont analysées avec `shlex` et lancées avec `shell=False`.
+  - Avec `unrestricted: true`, les binaires non catalogués sont autorisés; les outils catalogués
+    conservent leur validation, leurs flags et leurs limites. Avec `false`, seuls les outils catalogués passent.
+  - Toute cible reconnue est refusée si elle est absente du scope ou si sa résolution DNS échoue.
+  - L'autorisation automatique d'une cible dans l'interface est désactivée par défaut; le bouton
+    **Autoriser la cible** ajoute explicitement le domaine et ses IP résolues au scope local.
+  - Le Repeater respecte le scope sans auto-ajouter l'hôte; la validation TLS est activée par défaut, avec une option explicite pour les certificats de lab auto-signés.
+  - Le proxy écoute sur loopback, protège le journal avec les permissions `0600` et limite la capture à 2 000 flux par démarrage.
+  - En mode permissif, la denylist bloque les exécutables destructifs directs connus; ce mode n'est pas un bac à sable système pour un binaire tiers.
   - Le scope est configuré dans `scope.yaml` ; DNS vérifié avant exécution, toutes les IP doivent être dans le scope.
   - Port par défaut : **8799**. Changer avec `WEBCYVEX_PORT=8800 ./launch.sh`.
   - Le fichier `config.yaml` (binaire, flags, timeouts, limites) et `scope.yaml` sont à la racine de l'application.
@@ -83,7 +92,6 @@ pip install -r requirements.txt
 ./launch.sh
 ```
 
-Pour `qwen2.5:7b`, prévoir environ **8 Go de RAM** (davantage pour un contexte long).
 
 Le lanceur préfère `pywebview` disponible dans le Python système; Flask et PyYAML peuvent rester dans le venv. En cas d'échec de pywebview/WebKit, il essaie Chrome/Chromium `--app`, puis `xdg-open`.
 
@@ -100,6 +108,6 @@ Le contrôle DNS vérifie toutes les adresses résolues, puis re-résout juste a
 | wpscan | Non | `wpscan --help` s'arrête car sa base locale n'est pas accessible en écriture; re-résolution avant exécution. |
 | whatweb, subfinder, dig | Non implémenté | Pas de méthode de pinning établie dans cette vérification; re-résolution avant exécution. |
 
-La CSP utilise un nonce distinct par requête; le style et le script inline présents dans le document portent ce nonce. Le contenu de sortie, les réponses IA et les champs du plan sont ajoutés à l'interface via `textContent`.
+La CSP utilise un nonce distinct par requête; le style et le script inline présents dans le document portent ce nonce. Le contenu de sortie et les champs du plan sont ajoutés à l'interface via `textContent`.
 
 Tests : `pytest -q`.

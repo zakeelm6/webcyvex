@@ -1,5 +1,19 @@
 # Les chemins doivent pointer vers les exécutables installés sur cette machine.
 max_output: 20000
+
+# --- Mode CTF permissif ---
+# true : autorise les binaires hors catalogue trouvés sur la machine. Les outils
+#        déclarés ci-dessous conservent leurs flags, limites et validations.
+#        Toute cible détectée doit passer le scope. L'exécution reste shell=False.
+# false: seuls les binaires déclarés ci-dessous sont utilisables.
+unrestricted: true
+unrestricted_timeout: 300   # timeout (s) pour un outil hors liste blanche
+
+# Alias de noms -> chemin réel (mode unrestricted). Sert quand un nom est ambigu :
+# ex. "httpx" désigne par défaut la lib Python, alors qu'en recon on veut l'outil Go
+# de ProjectDiscovery. L'app lancera le chemin de droite quand le modèle écrit "httpx".
+aliases:
+  httpx: /home/arthur-leywin/go/bin/httpx
 tools:
   nmap:
     path: /usr/bin/nmap

@@ -2,6 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WebCyvex</title>
 <style>
+
 :root{
   --bg:#0a0e0d; --bg2:#0e1615; --panel:#101e1c; --panel2:#0c1514;
   --line:#1b2e2b; --line2:#24413d;
@@ -36,11 +37,6 @@ header{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
 .btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
 .btn.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line2)}
 .btn.sm{padding:6px 11px;font-size:12px}
-.ollama{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
-.ollama .pill{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line2);
-  border-radius:20px;padding:5px 10px}
-.ollama .led{width:8px;height:8px;border-radius:50%;background:var(--danger)}
-.ollama.on .led{background:var(--good);box-shadow:0 0 8px var(--good);animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 select{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:8px;
   padding:6px 8px;font-size:12px;font-family:var(--mono)}
@@ -94,6 +90,23 @@ nav.tabs button.on{color:var(--ac);border-bottom-color:var(--ac)}
 /* vulns */
 .vuln{border:1px solid var(--line2);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--panel2)}
 .vuln .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.crypto-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.crypto-rsa-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.crypto-fields label,.crypto-label{display:block;color:var(--muted);font-size:12px}
+.crypto-rsa-fields label{display:block;color:var(--muted);font-size:12px}
+.crypto-fields input,.crypto-rsa-fields input,.crypto-select{display:block;width:100%;margin-top:5px;background:var(--panel);color:var(--txt);
+  border:1px solid var(--line2);border-radius:8px;padding:10px;font:inherit;outline:none}
+.crypto-fields input:focus,.crypto-rsa-fields input:focus,.crypto-select:focus{border-color:var(--ac)}
+.crypto-fields input::placeholder,.crypto-rsa-fields input::placeholder{color:var(--muted);opacity:.8}
+.crypto-select{font-size:13px;cursor:pointer}
+.crypto-select option{background:var(--panel);color:var(--txt)}
+#crypto{color-scheme:dark}
+#crypto .crypto-fields input,#crypto .crypto-rsa-fields input,#crypto select.crypto-select{background-color:var(--panel)!important;color:var(--txt)!important;
+  border-color:var(--line2)!important;-webkit-appearance:none;appearance:none}
+#crypto .crypto-fields input:-webkit-autofill,#crypto .crypto-fields input:-webkit-autofill:focus,#crypto .crypto-rsa-fields input:-webkit-autofill{
+  -webkit-text-fill-color:var(--txt);-webkit-box-shadow:0 0 0 1000px var(--panel) inset;box-shadow:0 0 0 1000px var(--panel) inset}
+.crypto-action{margin:10px 0}
+@media(max-width:650px){.crypto-fields,.crypto-rsa-fields{grid-template-columns:1fr}nav.tabs{overflow-x:auto}nav.tabs button{white-space:nowrap;padding:10px}}
 .lk{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:2px 8px;border-radius:6px;font-weight:700}
 .lk.high{background:#3a1410;color:#ff8f72;border:1px solid #6b2316}
 .lk.medium{background:#352a07;color:#f1c84b;border:1px solid #6b5410}
@@ -125,7 +138,6 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
 .chatbar textarea{min-height:54px;min-width:0}
 .bar{flex-wrap:wrap}
 .target{min-width:260px}
-#planModel,#iaModel{max-width:210px}
 .actions-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}
 .cookie-wrap{display:flex;gap:6px;flex:1;min-width:280px}
 .cookie-wrap input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:8px;color:var(--txt);font-family:var(--mono);font-size:12.5px;padding:9px;outline:none}
@@ -134,6 +146,71 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
 .code-200{color:#34d399}.code-401,.code-403{color:#eab308}.code-other{color:#64d6c4}.report-changed{color:#34d399}.report-advice,.report-none{color:#7fb0a8}.report-unchanged{color:#5f8a84}
 .flag-chip{background:#0f2420;border-color:#1e4a42;margin:10px 0;font-size:14px;display:block}.sugg-space-block{margin:10px 0}.chatcopy{margin-top:6px}
 .outhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hl{color:#34d399;font-weight:700}
+.jsurl{display:block;color:var(--ac);font-weight:600;margin:10px 0 4px;word-break:break-all}
+.autoscope{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+/* request analyzer */
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
+.short-ta{min-height:70px;margin-top:8px}
+.diff-wrap{margin:8px 0}
+.diff-wrap>summary{cursor:pointer;color:var(--muted);font-size:12.5px;padding:6px 0;user-select:none}
+.diff-wrap[open]>summary{color:var(--ac)}
+.ra-h{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ac);font-weight:700;margin:16px 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.ep{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--panel2)}
+.ep .k{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line2);border-radius:5px;padding:2px 6px}
+.ep .n{font-family:var(--mono);color:var(--ac);font-size:12.5px}
+.ep .v{font-family:var(--mono);color:var(--txt);font-size:12.5px;word-break:break-all;flex:1;min-width:0}
+.deco{flex-basis:100%;margin-top:5px;font-family:var(--mono);font-size:12px;color:var(--good);border-left:2px solid var(--acdark);padding-left:8px;white-space:pre-wrap;word-break:break-all}
+.deco b{color:var(--warn)}
+.sig{border-left:3px solid var(--line2);background:var(--panel2);border-radius:0 8px 8px 0;padding:9px 12px;margin:7px 0}
+.sig.s-fort{border-left-color:var(--danger)}.sig.s-moyen{border-left-color:var(--warn)}.sig.s-faible{border-left-color:var(--acdark)}
+.sig .sh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.sig .st{font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;padding:2px 7px;border-radius:5px}
+.sig.s-fort .st{background:#3a1410;color:#ff8f72}.sig.s-moyen .st{background:#352a07;color:#f1c84b}.sig.s-faible .st{background:#0f2420;color:#6ee7d4}
+.sig .fam{font-weight:700;color:var(--txt)}
+.sig .ref{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.sig .where{font-size:11.5px;color:var(--ac2);font-family:var(--mono);margin-left:auto}
+.sig .line{font-size:12.5px;margin-top:3px;color:var(--txt)}.sig .line b{color:var(--ac)}
+.ra-diff .row{font-family:var(--mono);font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line);word-break:break-all}
+.ra-diff .a{color:var(--danger)}.ra-diff .b{color:var(--good)}
+.added{color:var(--good);font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all;padding:2px 0}
+.replay-bar{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.replay-note{font-size:11.5px}
+.sig .line{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.sig .line .txt{flex:1;min-width:0}
+.copytest{flex-shrink:0}
+/* report + proxy extras */
+.ra-report{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.ra-path{font-family:var(--mono);font-size:11.5px;color:var(--good);word-break:break-all}
+.proxy-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.px-filter{width:100%;margin:8px 0;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:10px;outline:none}
+.px-filter:focus{border-color:var(--ac)}
+.px-state{font-size:12px;font-family:var(--mono);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.px-state.on{color:var(--good)}
+.px-dot{width:8px;height:8px;border-radius:50%;background:var(--danger)}
+.px-state.on .px-dot{background:var(--good);box-shadow:0 0 8px var(--good)}
+.proxy-help{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;line-height:1.5}
+.proxy-help code{color:var(--ac);font-family:var(--mono)}
+.flow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:5px 0;background:var(--panel2);cursor:pointer;font-size:12.5px}
+.flow:hover{border-color:var(--line2)}
+.flow .m{font-family:var(--mono);color:var(--ac);min-width:42px}
+.flow .u{font-family:var(--mono);flex:1;min-width:0;word-break:break-all;color:var(--txt)}
+.flow .s{font-family:var(--mono);color:var(--muted)}
+.flow .c{font-size:10.5px;color:var(--muted)}
+.flow-rep{flex:0 0 auto}
+.crypto-ai-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cy-detect{border-left:3px solid var(--ac2);background:var(--panel2);border-radius:0 8px 8px 0;padding:9px 12px;margin:8px 0;font-size:12.5px}
+.cy-detect .t{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--ac2);font-weight:700;margin-bottom:5px}
+.cy-detect ul{margin:0;padding-left:18px}.cy-detect li{margin:2px 0}
+.att-sig{color:var(--warn);font-size:11px}
+.attbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.attchip{font-size:11.5px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:3px 9px;font-family:var(--mono);display:inline-flex;gap:6px;align-items:center}
+.attchip b{color:var(--ac)}.attchip .x{cursor:pointer;color:var(--danger)}
+.msg .pin{margin-top:6px}
+.critique{margin-top:8px;border-top:1px dashed var(--line2);padding-top:6px}
+.critique>summary{cursor:pointer;color:var(--warn);font-size:12px;user-select:none}
+.critique-body{margin-top:6px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;line-height:1.5;border-left:2px solid var(--warn);padding-left:8px}
+.chat-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 </style></head>
 <body>
 <header><div class="bar">
@@ -142,8 +219,6 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
     <input id="target" placeholder="https://cible  ou  10.10.10.5:8080" autocomplete="off" spellcheck="false">
     <button class="btn" id="go">Analyser</button>
   </div>
-  <div class="ollama" id="ollamaBadge"><span class="pill"><span class="led"></span><span id="ollamaTxt">Ollama…</span></span>
-    <label class="msel">plan <select id="planModel" title="Modele pour les commandes/JSON"></select></label><label class="msel">IA <select id="iaModel" title="Modele pour l'analyse et le chat"></select></label></div>
 </div></header>
 
 <div class="wrap">
@@ -151,15 +226,19 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
     <button data-p="recon" class="on">Reconnaissance</button>
     <button data-p="next">Étapes suivantes</button>
     <button data-p="method">Méthodologie</button>
-    <button data-p="chat">Chat IA</button>
+    <button data-p="crypto">Crypto</button>
+    <button data-p="proxy">Proxy</button>
   </nav>
 
   <section id="recon">
     <div class="actions-bar">
+      <button class="btn" id="authz">✅ Autoriser la cible</button>
+      <label class="autoscope"><input type="checkbox" id="autoscope"> auto-autoriser</label>
       <button class="btn" id="quick">⚡ Scan rapide</button>
       <button class="btn ghost" id="files">🔍 Fichiers sensibles</button>
       <button class="btn ghost" id="comments">💬 Commentaires & inputs</button>
       <button class="btn ghost" id="headers">🧪 Headers</button>
+      <button class="btn ghost" id="js">📜 Analyse JS</button>
       <div class="cookie-wrap">
         <input id="cookieIn" placeholder="cookie à décoder (session=… / eyJ… / .eJw…)" spellcheck="false">
         <button class="btn ghost" id="cookieBtn">🍪 Décoder</button>
@@ -169,6 +248,7 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
     <div id="quickOut"></div>
     <div id="reconInfo"></div>
     <div id="reconOut"><div class="empty"><b>⚡ Scan rapide</b> pour les résultats immédiats, ou <b>Analyser</b> (IA) pour un plan sur mesure.</div></div>
+    <div class="next-actions"><button class="btn sm ghost" id="toNext" hidden>Continuer avec ces résultats → Étapes suivantes</button></div>
     <div class="scope">Périmètre : cibles autorisées uniquement (CTF, labs, scope bug bounty). Chaque commande s'exécute sur <b>ton clic</b>, sous liste blanche d'outils et contrôle de scope.</div>
   </section>
 
@@ -178,15 +258,74 @@ textarea{width:100%;min-height:120px;background:var(--panel);border:1px solid va
     <div class="next-actions"><button class="btn" id="goNext">Analyser (phase exploit)</button></div>
     <div id="vulnOut"></div>
     <div id="nextOut"></div>
+
+    <hr class="sep">
+    <p class="muted next-label">— ou — <b>analyse d'une requête HTTP</b> (colle une requête Burp ; ajoute la réponse pour détecter reflets XSS &amp; erreurs SQL) :</p>
+    <textarea id="reqA" placeholder="GET /?user_id=1 HTTP/1.1&#10;Host: cible&#10;Cookie: profil=eyJ...&#10;&#10;(corps éventuel)"></textarea>
+    <div class="replay-bar"><button class="btn sm ghost" id="replayA">▶ Rejouer A</button>
+      <label class="msel"><input type="checkbox" id="httpsA"> HTTPS</label>
+      <label class="msel" title="À activer seulement pour un certificat de lab auto-signé"><input type="checkbox" id="insecureTLSA"> Ignorer certificat TLS</label>
+      <span class="muted replay-note">envoie la requête si son hôte est dans le scope et remplit la réponse ↓</span></div>
+    <textarea id="respA" class="short-ta" placeholder="(optionnel) réponse HTTP — remplie par « Rejouer », ou colle-la ; sert à repérer reflets XSS et erreurs SQL"></textarea>
+    <details class="diff-wrap"><summary>＋ comparer avec une 2ᵉ requête — diff 2 rôles pour PROUVER un BAC / IDOR</summary>
+      <textarea id="reqB" placeholder="2ᵉ requête : la même avec un autre cookie/rôle (ex : role=manager)"></textarea>
+      <div class="replay-bar"><button class="btn sm ghost" id="replayB">▶ Rejouer B</button>
+        <label class="msel"><input type="checkbox" id="httpsB"> HTTPS</label>
+        <label class="msel" title="À activer seulement pour un certificat de lab auto-signé"><input type="checkbox" id="insecureTLSB"> Ignorer certificat TLS</label></div>
+      <textarea id="respB" class="short-ta" placeholder="(optionnel) 2ᵉ réponse — montre ce que B voit en plus"></textarea>
+    </details>
+    <div class="next-actions"><button class="btn" id="goReq">Analyser la requête</button></div>
+    <div id="reqOut"></div>
   </section>
 
   <section id="method" hidden></section>
 
-  <section id="chat" hidden>
-    <p class="muted chat-intro">Discussion directe avec le modèle <b>IA</b> (choisi en haut à droite). Cibles autorisées uniquement.</p>
-    <div class="chatlog" id="chatLog"></div>
-    <div class="chatbar"><textarea id="chatInput" placeholder="Ex : comment exploiter cette LFI ? lis cette sortie nmap…  (Entrée = envoyer, Shift+Entrée = nouvelle ligne)"></textarea><button class="btn" id="chatSend">Envoyer</button></div>
+  <section id="crypto" hidden>
+    <div class="card">
+      <h2>Atelier crypto CTF</h2>
+      <p class="muted">Les transformations classiques sont locales au navigateur. MD5 et AES passent par le serveur Flask local; rien n'est envoyé à un serveur distant ni à une cible.</p>
+      <label class="muted" for="cryptoOp">Opération</label>
+      <select class="crypto-select" id="cryptoOp">
+        <option>Base64 → texte</option><option>Texte → Base64</option>
+        <option>Hex → texte</option><option>Texte → hex</option>
+        <option>Texte → ASCII (décimal)</option><option>ASCII (décimal) → texte</option>
+        <option>Texte → UUencode</option><option>UUdecode → texte</option>
+        <option>César (déchiffrer)</option><option>XOR (clé répétée, entrée hex)</option>
+        <option>SHA-1</option><option>SHA-256</option><option>SHA-512</option><option>MD5 (CTF)</option>
+        <option>AES-ECB — chiffrer texte</option><option>AES-ECB — déchiffrer hex</option>
+        <option>AES-CBC — chiffrer texte</option><option>AES-CBC — déchiffrer hex</option>
+        <option>RSA — chiffrer texte (p, q, e)</option><option>RSA — déchiffrer c (p, q, e)</option>
+        <option>RSA — déchiffrer c (n, e, d)</option><option>RSA — racine e-ième de c (n, e, petit e)</option>
+      </select>
+      <div class="crypto-fields" id="cryptoStandardFields">
+        <label id="cryptoKeyField">Clé / décalage <input id="cryptoKey" placeholder="XOR texte, César nombre, ou clé AES hex"></label>
+        <label id="cryptoIvField">IV AES-CBC (hex) <input id="cryptoIv" placeholder="16 octets (32 caractères hex)"></label>
+      </div>
+      <div class="crypto-rsa-fields" id="cryptoRsaFields" hidden>
+        <label id="fP">Facteur p <input id="cryptoP" placeholder="entier décimal"></label>
+        <label id="fQ">Facteur q <input id="cryptoQ" placeholder="entier décimal"></label>
+        <label id="fE">Exposant e <input id="cryptoE" placeholder="entier décimal"></label>
+        <label id="fN" hidden>Module n <input id="cryptoN" placeholder="entier décimal"></label>
+        <label id="fD" hidden>Exposant privé d <input id="cryptoD" placeholder="entier décimal"></label>
+      </div>
+    </div>
   </section>
+
+  <section id="proxy" hidden>
+    <p class="muted next-label">Proxy d'interception (moteur <b>mitmproxy</b>) — capture le trafic de ton navigateur. Cibles autorisées uniquement.</p>
+    <p class="hint">Les captures peuvent contenir cookies et jetons. Elles restent locales, sont protégées avec les permissions du propriétaire et la capture s'arrête après 2 000 flux.</p>
+    <div class="proxy-ctl">
+      <button class="btn" id="pxStart">▶ Démarrer</button>
+      <button class="btn ghost" id="pxStop">■ Arrêter</button>
+      <button class="btn ghost" id="pxRefresh">⟳ Rafraîchir</button>
+      <button class="btn ghost" id="pxClear">Vider l'historique</button>
+      <span class="px-state" id="pxState"><span class="px-dot"></span>arrêté</span>
+    </div>
+    <div class="proxy-help" id="pxHelp" hidden></div>
+    <input class="px-filter" id="pxSearch" placeholder="Filtrer par hôte, chemin, méthode ou statut…">
+    <div id="pxList"><div class="empty">Démarre le proxy, configure ton navigateur, puis le trafic apparaît ici.</div></div>
+  </section>
+
 </div>
 
 <div class="toast" id="toast">copié ✓</div>
@@ -195,7 +334,7 @@ const TOKEN="__WEBCYVEX_TOKEN__";
 const nativeFetch=window.fetch.bind(window);
 window.fetch=(url,opts={})=>{if(String(url).startsWith("/api/")){opts={...opts,headers:{...(opts.headers||{}),"X-Token":TOKEN}};}return nativeFetch(url,opts);};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let PLAN_MODEL="", IA_MODEL="", HOST="";
+let HOST="";
 
 /* ---- toast + copy ---- */
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1100);}
@@ -204,28 +343,102 @@ async function copy(text,btn){try{await navigator.clipboard.writeText(text);}cat
 
 /* ---- tabs ---- */
 $$("nav.tabs button").forEach(b=>b.onclick=()=>{$$("nav.tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
-  ["recon","next","method","chat"].forEach(id=>$("#"+id).hidden=(id!==b.dataset.p));});
+  ["recon","next","method","crypto","proxy"].forEach(id=>$("#"+id).hidden=(id!==b.dataset.p));
+  if(b.dataset.p==="proxy"){proxyStatus();proxyFlows();}});
 
-/* ---- ollama ---- */
-async function warmup(m){if(!m)return;try{$("#ollamaTxt").textContent="chargement du modèle…";
-  await fetch("/api/warmup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:m})});
-  $("#ollamaTxt").textContent="prêt ("+m.split("/").pop().slice(0,22)+")";}catch(e){$("#ollamaTxt").textContent="connecté";}}
-function fillSel(sel,models,prefer){sel.innerHTML="";
-  if(!models.length){const o=document.createElement("option");o.value="";o.textContent="(repli déterministe)";sel.appendChild(o);return "";}
-  models.forEach(m=>{const o=document.createElement("option");o.value=o.textContent=m;sel.appendChild(o);});
-  const pick=models.find(m=>prefer.some(k=>m.toLowerCase().includes(k)))||models[0];sel.value=pick;return pick;}
-async function loadModels(){
-  try{const r=await fetch("/api/models");const j=await r.json();
-    if(j.ok && j.models.length){
-      PLAN_MODEL=fillSel($("#planModel"),j.models,["coder","qwen"]);
-      IA_MODEL=fillSel($("#iaModel"),j.models,["whiterabbit","pentest","dolphin","neo"]);
-      $("#ollamaBadge").classList.add("on");$("#ollamaTxt").textContent="connecté";warmup(PLAN_MODEL);}
-    else{$("#ollamaTxt").textContent="aucun modèle";fillSel($("#planModel"),[],[]);fillSel($("#iaModel"),[],[]);}
-  }catch(e){$("#ollamaTxt").textContent="hors ligne";fillSel($("#planModel"),[],[]);fillSel($("#iaModel"),[],[]);}
+/* ---- atelier crypto local ---- */
+const enc=new TextEncoder(), dec=new TextDecoder();
+function fromHex(s){s=s.trim().replace(/\s+/g,"");if(!s||s.length%2||!/^[\da-f]+$/i.test(s))throw Error("Hex invalide: entre un nombre pair de caractères hexadécimaux.");return Uint8Array.from(s.match(/../g),x=>parseInt(x,16));}
+function toHex(bytes){return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function fromB64(s){const bin=atob(s.trim());return Uint8Array.from(bin,c=>c.charCodeAt(0));}
+function uuChar(n){return n===0?"`":String.fromCharCode(n+32);}
+function uuEncode(bytes){const lines=[];for(let i=0;i<bytes.length;i+=45){const chunk=bytes.slice(i,i+45),out=[uuChar(chunk.length)];for(let j=0;j<chunk.length;j+=3){const a=chunk[j],b=chunk[j+1]||0,c=chunk[j+2]||0;out.push(uuChar(a>>2),uuChar(((a&3)<<4)|(b>>4)),uuChar(((b&15)<<2)|(c>>6)),uuChar(c&63));}lines.push(out.join("").replace(/ /g,"`"));}return ["begin 644 data",...lines,"`","end"].join("\n");}
+function uuDecode(text){const out=[];let started=false,ended=false;for(const line of text.replace(/\r/g,"").split("\n")){if(line.startsWith("begin ")){started=true;continue;}if(line==="end"){ended=true;break;}if(!line)continue;const lengthChar=line[0],length=lengthChar==="`"||lengthChar===" "?0:lengthChar.charCodeAt(0)-32;if(length<0||length>45)throw Error("Ligne UUencode invalide (longueur).");if(length===0)continue;const payload=line.slice(1);if(payload.length<Math.ceil(length/3)*4)throw Error("Ligne UUencode tronquée.");const val=c=>{const n=c.charCodeAt(0);if(c==="`"||c===" ")return 0;if(n<33||n>95)throw Error("Caractère invalide dans les données UUencode.");return n-32;};for(let i=0;i<length;i+=3){const p=(i/3)*4,a=val(payload[p]),b=val(payload[p+1]),c=val(payload[p+2]),d=val(payload[p+3]);out.push((a<<2)|(b>>4));if(i+1<length)out.push(((b&15)<<4)|(c>>2));if(i+2<length)out.push(((c&3)<<6)|d);}}if(started&&!ended)throw Error("En-tête UUencode présent mais marqueur end absent.");if(!out.length)throw Error("Aucune donnée UUencode trouvée.");return new Uint8Array(out);}
+function bigintField(id,label){const value=$(id).value.trim();if(!/^\d+$/.test(value))throw Error(label+" doit être un entier décimal.");const n=BigInt(value);if(n<2n)throw Error(label+" doit être supérieur à 1.");return n;}
+function modPow(base,exp,mod){if(mod<=1n||exp<0n)throw Error("Paramètres RSA invalides.");let out=1n;base=((base%mod)+mod)%mod;while(exp){if(exp&1n)out=out*base%mod;base=base*base%mod;exp>>=1n;}return out;}
+function modInverse(a,m){let [t,nt,r,nr]=[0n,1n,m,a%m];while(nr){const q=r/nr;[t,nt]=[nt,t-q*nt];[r,nr]=[nr,r-q*nr];}if(r!==1n)throw Error("e n'a pas d'inverse modulo φ(n).");return (t%m+m)%m;}
+function rsaOperation(encrypting,input){const p=bigintField("#cryptoP","p"),q=bigintField("#cryptoQ","q"),e=bigintField("#cryptoE","e"),n=p*q,phi=(p-1n)*(q-1n);let m;
+ if(encrypting){const bytes=enc.encode(input);if(!bytes.length)throw Error("Entre un texte à chiffrer.");m=BigInt("0x"+toHex(bytes));if(m>=n)throw Error("Le message numérique doit être inférieur à n=p×q (utilise des facteurs plus grands).");return modPow(m,e,n).toString();}
+ const ctext=input.trim();try{m=/^(?:0x|hex:)/i.test(ctext)?BigInt("0x"+ctext.replace(/^(?:0x|hex:)/i,"")):BigInt(ctext);}catch(_){throw Error("c doit être un entier décimal ou préfixé 0x/hex:.");}if(m<0n||m>=n)throw Error("Le ciphertext c doit être compris entre 0 et n−1.");
+ const d=modInverse(e,phi),plain=modPow(m,d,n),hex=plain.toString(16).padStart(plain.toString(16).length+(plain.toString(16).length%2),"0");return dec.decode(fromHex(hex))+"\n\nhex: "+hex;
 }
-$("#planModel").onchange=e=>{PLAN_MODEL=e.target.value;warmup(PLAN_MODEL);};
-$("#iaModel").onchange=e=>{IA_MODEL=e.target.value;warmup(IA_MODEL);};
-
+function ipow(b,e){let r=1n;while(e>0n){if(e&1n)r*=b;b*=b;e>>=1n;}return r;}
+function iroot(x,k){if(x<0n)throw Error("valeur négative");if(x<2n)return x;let lo=1n,hi=2n;while(ipow(hi,k)<=x)hi<<=1n;while(lo<hi){const mid=(lo+hi+1n)>>1n;if(ipow(mid,k)<=x)lo=mid;else hi=mid-1n;}return lo;}
+function parseBigC(input){const t=input.trim();try{return /^(?:0x|hex:)/i.test(t)?BigInt("0x"+t.replace(/^(?:0x|hex:)/i,"")):BigInt(t);}catch(_){throw Error("c doit être un entier décimal ou préfixé 0x/hex:.");}}
+function bigintToText(m){let hex=m.toString(16);if(hex.length%2)hex="0"+hex;return dec.decode(fromHex(hex))+"\n\nhex: "+hex;}
+function rsaDecryptNED(input){const n=bigintField("#cryptoN","n"),d=bigintField("#cryptoD","d"),c=parseBigC(input);if(c<0n||c>=n)throw Error("c doit être compris entre 0 et n−1.");return bigintToText(modPow(c,d,n));}
+function rsaRootE(input){const n=bigintField("#cryptoN","n"),e=bigintField("#cryptoE","e"),c=parseBigC(input);if(e>64n)throw Error("Ce mode ne vaut que pour un petit e (≤64), quand m^e < n (non modulaire).");if(c<0n||c>=n)throw Error("c doit être compris entre 0 et n−1.");const r=iroot(c,e);if(ipow(r,e)!==c)throw Error("Pas de racine e-ième exacte : m^e dépasse n (message trop long) ou présence de padding.");return bigintToText(r);}
+function updateCryptoFields(){const op=$("#cryptoOp").value,rsa=op.startsWith("RSA —"),aes=op.startsWith("AES-");$("#cryptoRsaFields").hidden=!rsa;$("#cryptoStandardFields").hidden=rsa;
+ const pq=op.includes("(p, q"),ned=op.includes("(n, e, d"),root=op.includes("racine");
+ $("#fP").hidden=!pq;$("#fQ").hidden=!pq;$("#fE").hidden=!(pq||root);$("#fN").hidden=!(ned||root);$("#fD").hidden=!ned;
+ $("#cryptoKeyField").hidden=!(aes||op.startsWith("XOR")||op.startsWith("César"));$("#cryptoIvField").hidden=!op.includes("CBC");
+ $("#cryptoInput").placeholder=op.includes("déchiffrer")||root?"Colle le ciphertext hex ou l'entier c ici":"Colle le texte ou les données du challenge ici";}
+$("#cryptoOp").addEventListener("change",updateCryptoFields);updateCryptoFields();
+async function runCrypto(){
+ const runButton=$("#cryptoRun"),runLabel=runButton.textContent;runButton.disabled=true;runButton.textContent="⏳ Calcul en cours…";
+ const op=$("#cryptoOp").value, input=$("#cryptoInput").value, key=$("#cryptoKey").value.trim();let result;
+ try{
+  if(op==="Base64 → texte")result=dec.decode(fromB64(input));
+  else if(op==="Texte → Base64")result=btoa(String.fromCharCode(...enc.encode(input)));
+  else if(op==="Hex → texte")result=dec.decode(fromHex(input));
+  else if(op==="Texte → hex")result=toHex(enc.encode(input));
+  else if(op==="Texte → UUencode")result=uuEncode(enc.encode(input));
+  else if(op==="UUdecode → texte")result=dec.decode(uuDecode(input));
+  else if(op==="Texte → ASCII (décimal)"){if([...input].some(c=>c.codePointAt(0)>127))throw Error("ASCII ne représente que les caractères de U+0000 à U+007F.");result=[...input].map(c=>c.charCodeAt(0)).join(" ");}
+  else if(op==="ASCII (décimal) → texte"){const tokens=input.trim().split(/[\s,;]+/);if(!input.trim()||tokens.some(t=>!/^\d+$/.test(t)||Number(t)>127))throw Error("Entre des codes ASCII décimaux entre 0 et 127, séparés par des espaces ou des virgules.");result=tokens.map(n=>String.fromCharCode(Number(n))).join("");}
+  else if(op==="César (déchiffrer)"){const n=Number(key);if(!Number.isInteger(n))throw Error("Entre le décalage César dans le champ Clé / décalage.");result=[...input].map(c=>{const b=c>="a"&&c<="z"?97:c>="A"&&c<="Z"?65:0;return b?String.fromCharCode((c.charCodeAt(0)-b-n%26+26)%26+b):c;}).join("");}
+  else if(op==="XOR (clé répétée, entrée hex)"){if(!key)throw Error("Entre une clé XOR non vide.");const data=fromHex(input),k=enc.encode(key);result=dec.decode(data.map((b,i)=>b^k[i%k.length]));}
+  else if(op==="SHA-1"||op==="SHA-256"||op==="SHA-512"){const hash=await crypto.subtle.digest(op,enc.encode(input));result=toHex(new Uint8Array(hash));}
+  else if(op.includes("(n, e, d)")){result=rsaDecryptNED(input);}
+  else if(op.includes("racine e-ième")){result=rsaRootE(input);}
+  else if(op.startsWith("RSA —")){result=rsaOperation(op.includes("— chiffrer"),input);}
+  else if(op==="MD5 (CTF)"||op.startsWith("AES-")){
+   const action=op==="MD5 (CTF)"?"md5":(op.includes("ECB")?"ecb":"cbc")+(op.includes("— chiffrer")?"-encrypt":"-decrypt");
+   const response=await fetch("/api/crypto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,input,key_hex:key,iv_hex:$("#cryptoIv").value.trim()})});
+   const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||"Opération crypto refusée.");
+   result=data.result+(data.hex?"\n\n(hex): "+data.hex:"");
+  }
+  $("#cryptoOutput").value=result;
+ }catch(e){$("#cryptoOutput").value="Erreur : "+(e.message||String(e));}
+ finally{runButton.disabled=false;runButton.textContent=runLabel;}
+}
+$("#cryptoRun").addEventListener("click",runCrypto);
+/* ---- assistant crypto (détecteur déterministe + IA inline) ---- */
+function cryptoDetect(s){
+  const o=[],t=(s||"").trim(); if(!t) return o;
+  const hex=t.replace(/^0x/i,"");
+  if(/^[A-Za-z0-9+/]+={0,2}$/.test(t)&&t.length%4===0&&t.length>=8) o.push("Ressemble à du Base64 — décode-le d'abord.");
+  if(/^[0-9a-fA-F]+$/.test(hex)&&hex.length%2===0&&hex.length>=8){o.push("Hexadécimal ("+hex.length+" chiffres = "+(hex.length/2)+" octets).");const m={32:"MD5",40:"SHA-1",64:"SHA-256",128:"SHA-512"}[hex.length];if(m)o.push("Longueur = "+m+" probable → cracker (hashcat/john).");}
+  if(/^[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/.test(t)) o.push("Format JWT (3 parties) → décode header/payload ; vérifie alg:none / secret faible (hashcat -m 16500).");
+  if(/^\d{20,}$/.test(t)) o.push("Très grand entier décimal → probablement n ou c RSA.");
+  if(/^[0-9a-fA-F]+$/.test(hex)&&hex.length%32===0&&hex.length>=64){const b=hex.match(/.{32}/g)||[];if(new Set(b).size<b.length)o.push("Blocs de 16 octets répétés → AES-ECB probable.");}
+  if(/^[A-Za-z][A-Za-z .,'!?;:-]{10,}$/.test(t)) o.push("Texte alphabétique → chiffre classique (César/Vigenère/substitution) → analyse de fréquence.");
+  let lang="";
+  if(/(^|\n)\s*(def |import |from \w+ import|print\()/.test(t)) lang="Python";
+  else if(/<\?php/.test(t)) lang="PHP";
+  else if(/\b(function|const|let|require|=>)\b/.test(t)) lang="JavaScript/Node";
+  else if(/#include|int\s+main\s*\(/.test(t)) lang="C/C++";
+  if(lang){
+    o.push("Code source détecté ("+lang+") → revue : schéma crypto + faille d'implémentation.");
+    const f=[];
+    if(/MODE_ECB|['"]ECB['"]/i.test(t)) f.push("AES-ECB");
+    if(/\b3?DES\b|DES3/.test(t)) f.push("DES/3DES (obsolète)");
+    if(/\bMD5\b/i.test(t)) f.push("MD5 (collisions / length-extension)");
+    if(/\bSHA-?1\b/i.test(t)) f.push("SHA-1 (faible)");
+    if(/random\.(random|randint|seed|getrandbits)|mersenne|srand\(|\brand\(\)/i.test(t)) f.push("RNG non-crypto → prédictible (randcrack)");
+    if(/(key|iv|secret|password|flag)\s*=\s*['"b]/i.test(t)) f.push("clé/IV/secret en dur");
+    if(/pickle\.loads|yaml\.load\s*\(|unserialize\s*\(|readObject/i.test(t)) f.push("désérialisation non sûre → RCE");
+    if(/\bRSA\b|n\s*=\s*p\s*\*\s*q|65537|\be\s*=\s*3\b/i.test(t)) f.push("RSA (petit e ? p≈q ? n factorisable ?)");
+    if(f.length) o.push("Signaux crypto dans le code : "+f.join(" ; ")+".");
+  }
+  if(!o.length) o.push("Aucun motif évident — tente CyberChef « Magic », ou décris le contexte à l'IA.");
+  return o;
+}
+let CRYPTO_FILE="";
+$("#cryptoFileBtn").addEventListener("click",()=>$("#cryptoFileInput").click());
+$("#cryptoFileInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{$("#cryptoInput").value=String(rd.result).slice(0,200000);CRYPTO_FILE=f.name;$("#cryptoFileName").textContent="📎 "+f.name;toast("fichier chargé : "+f.name);};
+  rd.readAsText(f);e.target.value="";});
 function showText(parent,cls,text){const e=document.createElement("div");e.className=cls;e.textContent=text||"";parent.replaceChildren(e);return e;}
 
 /* ---- command card ---- */
@@ -238,41 +451,30 @@ function cardHTML(c){
   const row=document.createElement("div");row.className="cmdrow";
   const cmd=document.createElement("div");cmd.className="cmd";cmd.textContent=c.cmd||"";
   const actions=document.createElement("div");actions.className="actions";
-  for(const [label,cls] of [["Copier","act-copy"],["Exécuter","act-exec"],["Détails IA","act-ai"]]){const b=document.createElement("button");b.className="btn sm "+(cls==="act-exec"?"":"ghost ")+cls;b.textContent=label;actions.appendChild(b);}
+  for(const [label,cls] of [["Copier","act-copy"],["Exécuter","act-exec"]]){const b=document.createElement("button");b.className="btn sm "+(cls==="act-exec"?"":"ghost ")+cls;b.textContent=label;actions.appendChild(b);}
   row.append(cmd,actions);const slot=document.createElement("div");slot.className="slot";card.append(meta,row,slot);return card;
 }
 function wireCard(el,c){
   el.querySelector(".act-copy").onclick=ev=>copy(c.cmd,ev.target);
-  el.querySelector(".act-exec").onclick=()=>execCmd(c,el.querySelector(".slot"),false);
-  el.querySelector(".act-ai").onclick=()=>explain(c,el.querySelector(".slot"));
+  el.querySelector(".act-exec").onclick=ev=>execCmd(c,el.querySelector(".slot"),false,ev.currentTarget);
 }
-async function execCmd(c,slot,confirm){
-  slot.replaceChildren();const loading=document.createElement("div");loading.className="out";loading.textContent="sortie brute — exécution…";slot.appendChild(loading);
+async function execCmd(c,slot,confirm,button=null){
+  const oldLabel=button?button.textContent:"";if(button){button.disabled=true;button.textContent="⏳ En cours…";}
+  slot.replaceChildren();const loading=document.createElement("div");loading.className="out";loading.setAttribute("aria-live","polite");
+  const spin=document.createElement("span");spin.className="loading";loading.append(spin,document.createTextNode(" sortie brute — commande en cours…"));slot.appendChild(loading);
   try{
     const r=await fetch("/api/exec",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({cmd:c.cmd,host:HOST,confirm_aggressive:confirm})});
     const j=await r.json();
     if(j.blocked){const e=document.createElement("div");e.className="blocked";e.textContent="⛔ Bloqué : "+(j.reason||"");slot.replaceChildren(e);return;}
-    if(j.needs_confirmation){const box=document.createElement("div");box.className="confirm";const reason=document.createElement("span");reason.textContent="⚠ "+(j.reason||"");const b=document.createElement("button");b.className="btn sm act-confirm";b.textContent="Confirmer l'exécution agressive";b.addEventListener("click",()=>execCmd(c,slot,true));box.append(reason,document.createElement("br"),b);slot.replaceChildren(box);return;}
+    if(j.needs_confirmation){const box=document.createElement("div");box.className="confirm";const reason=document.createElement("span");reason.textContent="⚠ "+(j.reason||"");const b=document.createElement("button");b.className="btn sm act-confirm";b.textContent="Confirmer l'exécution agressive";b.addEventListener("click",()=>execCmd(c,slot,true,b));box.append(reason,document.createElement("br"),b);slot.replaceChildren(box);return;}
     const box=document.createElement("div");box.className="out";const label=document.createElement("div");label.className="tag";label.textContent="sortie brute · code "+j.code;
     const text=document.createElement("div");text.className="otext";text.textContent=j.output||"(vide)";
     const button=document.createElement("button");button.className="btn sm ghost outcopy";button.textContent="Copier";button.addEventListener("click",e=>copy(j.output||"",e.target));box.append(label,button,text);slot.replaceChildren(box);
     c._output=j.output;
   }catch(e){const box=document.createElement("div");box.className="blocked";box.textContent="erreur réseau : "+e;slot.replaceChildren(box);}
+  finally{if(button){button.disabled=false;button.textContent=oldLabel;}}
 }
-async function explain(c,slot){
-  const prev=slot.querySelector(".ai"); if(prev){prev.remove();return;}
-  const box=document.createElement("div");box.className="ai";
-  const label=document.createElement("div");label.className="tag";label.textContent="✦ Analyse IA";const wait=document.createElement("span");wait.className="loading";box.append(label,wait,document.createTextNode(" génération…"));
-  slot.appendChild(box);
-  const ctx=`la commande: ${c.cmd}\nphase: ${c.phase}\nbut: ${c.description}`+(c._output?`\nsortie obtenue:\n${(c._output||"").slice(0,1200)}`:"");
-  try{const r=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({prompt:"A quoi sert cette commande, comment lire sa sortie, et quoi faire ensuite ? "+ctx,model:IA_MODEL})});
-    const j=await r.json();const result=document.createElement("div");result.className="aitext";result.textContent=j.text||"(vide)";
-    const button=document.createElement("button");button.className="btn sm ghost aicopy";button.textContent="Copier l'analyse";button.addEventListener("click",e=>copy(j.text||"",e.target));box.replaceChildren(label,result,button);
-  }catch(_e){box.replaceChildren(label,document.createTextNode("indisponible."));}
-}
-
 /* ---- render plan ---- */
 const PHASES=["port_scan","tech_detect","content_discovery","sensitive_files","param_fuzz","subdomain","vuln_scan","exploit"];
 function renderPlan(plan,container){
@@ -319,26 +521,28 @@ function renderVulns(plan,container){
 }
 
 /* ---- analyze ---- */
-async function analyze(mode){
+async function analyze(mode){ await ensureScope();
   const url=$("#target").value.trim();
   if(!url){toast("saisis une cible");return;}
+  const trigger=mode==="exploit"?$("#goNext"):$("#go"),triggerLabel=trigger.textContent;
+  trigger.disabled=true;trigger.textContent="⏳ Analyse…";
   const out=mode==="exploit"?$("#nextOut"):$("#reconOut");
-  out.replaceChildren();const progress=document.createElement("div");progress.className="empty";progress.textContent=`${PLAN_MODEL?"Ollama ("+PLAN_MODEL+")":"moteur déterministe"} génère le plan…`;out.appendChild(progress);
+  out.replaceChildren();const progress=document.createElement("div");progress.className="empty";progress.textContent=`moteur déterministe génère le plan…`;out.appendChild(progress);
   if(mode!=="exploit")$("#reconInfo").replaceChildren();
   try{
-    const body={url,model:PLAN_MODEL,findings:mode==="exploit"?$("#findings").value:""};
+    const body={url,findings:mode==="exploit"?$("#findings").value:""};
     const r=await fetch("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     const j=await r.json();HOST=j.target.host;
     if(mode==="exploit"){renderVulns(j.plan,$("#vulnOut"));renderPlan(j.plan,out);}
     else{renderInfo(j.plan,$("#reconInfo"));renderPlan(j.plan,out);}
-    const chrono=document.createElement("div");chrono.className="scope chrono";chrono.textContent=`⏱ généré en ${j.elapsed}s · ${j.source==="ollama"?"modèle "+j.model:"moteur déterministe (pas d'IA)"}`;out.prepend(chrono);
-    if(j.source==="fallback")toast("Ollama indispo → repli déterministe");
+    const chrono=document.createElement("div");chrono.className="scope chrono";chrono.textContent=`⏱ généré en ${j.elapsed}s · moteur déterministe (pas d'IA)`;out.prepend(chrono);
   }catch(e){const box=document.createElement("div");box.className="blocked";box.textContent="erreur : "+e;out.replaceChildren(box);}
+  finally{trigger.disabled=false;trigger.textContent=triggerLabel;}
 }
 $("#go").onclick=()=>analyze("recon");
 $("#goNext").onclick=()=>analyze("exploit");
 $("#target").addEventListener("keydown",e=>{if(e.key==="Enter")analyze("recon");});
-
+$("#toNext").onclick=()=>document.querySelector('nav.tabs button[data-p="next"]').click();
 /* ---- methodology ---- */
 const METHOD=[
  ["SQLi","Injection SQL — le serveur colle ta saisie dans une requête.","' puis ' OR '1'='1' -- "],
@@ -385,7 +589,7 @@ async function decodeFlaskCookie(val,container){
   }catch(e){showText(slot,"blocked","erreur: "+e);}
 }
 /* ---- fichiers sensibles (inspiré de WebCocktail) ---- */
-async function sensitiveFiles(){
+async function sensitiveFiles(){ await ensureScope();
   const raw=$("#target").value.trim();if(!raw){toast("saisis une cible");return;}
   HOST=hostOf(raw);const B=baseOf(raw);
   const paths=["robots.txt",".git/HEAD",".svn/entries",".DS_Store","server-status","server-info",
@@ -473,7 +677,7 @@ const HEADER_TESTS=[
  ["X-Forwarded-Host: evil.local","host header injection → empoisonnement reset-password / cache"],
  ["Referer: {B}","contrôle basé sur le Referer → le fournir peut débloquer"],
 ];
-async function fuzzHeaders(){
+async function fuzzHeaders(){ await ensureScope();
   const raw=$("#target").value.trim();if(!raw){toast("saisis une cible");return;}
   HOST=hostOf(raw);const B=baseOf(raw);
   const out=$("#quickOut");const card=document.createElement("div");card.className="card";
@@ -500,8 +704,9 @@ async function fuzzHeaders(){
   output.appendChild(rows);slot.replaceChildren(output);
 }
 
-async function quickScan(){
+async function quickScan(){ await ensureScope();
   const raw=$("#target").value.trim();if(!raw){toast("saisis une cible");return;}
+  const quickButton=$("#quick"),quickLabel=quickButton.textContent;quickButton.disabled=true;
   HOST=hostOf(raw);const B=baseOf(raw);
   const cmds=[["technos (whatweb)",`whatweb --color=never ${B}`],
     ["en-têtes HTTP",`curl -sS -D - -o /dev/null --max-time 15 ${B}`],
@@ -509,7 +714,8 @@ async function quickScan(){
     ["robots.txt",`curl -sS --max-time 15 ${B}/robots.txt`],
     ["DNS",`dig +short ${HOST}`]];
   const out=$("#quickOut");out.innerHTML="";let agg="";
-  for(const [label,cmd] of cmds){
+  for(let index=0;index<cmds.length;index++){
+    const [label,cmd]=cmds[index];quickButton.textContent="⏳ "+(index+1)+"/"+cmds.length;
     const card=quickCard(label,cmd);out.appendChild(card);const slot=card.querySelector(".slot");
     try{const r=await fetch("/api/exec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd,host:HOST,confirm:false})});
       const j=await r.json();
@@ -530,31 +736,209 @@ async function quickScan(){
   const cm=agg.match(/set-cookie:\s*session=([^;\s]+)/i)||agg.match(/(\.?eyJ[\w-]+\.[\w-]+\.[\w-]+)/)||agg.match(/(\.eJw[\w-]+\.[\w-]+\.[\w-]+)/i);
   if(cm) decodeFlaskCookie(cm[1],out);
   $("#findings").value=agg.trim();
+  $("#toNext").hidden=false;
   toast(flags.length?("🚩 "+flags.length+" flag(s) !"):"résultats ajoutés à « Étapes suivantes »");
+  quickButton.disabled=false;quickButton.textContent=quickLabel;
 }
 $("#quick").onclick=quickScan;
 $("#cookieBtn").onclick=()=>{const v=$("#cookieIn").value.trim();if(!v){toast("colle un cookie");return;}HOST=HOST||"";decodeFlaskCookie(v,$("#quickOut"));};
 $("#files").onclick=sensitiveFiles;
 $("#comments").onclick=extractComments;
 $("#headers").onclick=fuzzHeaders;
+async function analyzeJS(){ await ensureScope();
+  const raw=$("#target").value.trim(); if(!raw){toast("saisis une cible");return;}
+  const out=$("#quickOut"); const card=document.createElement("div"); card.className="card";
+  card.innerHTML='<div class="meta"><span class="tool">📜 analyse JS</span></div><div class="slot"><div class="out"><span class="tag">récupération des scripts…</span> <span class="loading"></span></div></div>';
+  out.prepend(card); const slot=card.querySelector(".slot");
+  const KW=/(password|passwd|flag|secret|token|username|login|eval|atob|btoa|===|==)/gi;
+  const hl=s=>esc(s).replace(KW,'<span class="hl">$&</span>');
+  const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+  try{
+    const r=await fetch("/api/jsanalyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:raw}),signal:ctrl.signal});
+    clearTimeout(to);
+    const j=await r.json();
+    if(j.error){slot.innerHTML='<div class="blocked">⛔ '+esc(j.error)+(j.hint?' — '+esc(j.hint):'')+'</div>';return;}
+    let html='';
+    (j.scripts||[]).forEach(x=>{html+='<span class="jsurl">📄 '+esc(x.url)+'</span><div class="otext">'+hl(x.content)+'</div>';});
+    (j.inline||[]).forEach((x,i)=>{html+='<span class="jsurl">inline #'+(i+1)+'</span><div class="otext">'+hl(x)+'</div>';});
+    if(j.comments&&j.comments.length){html+='<span class="jsurl">commentaires HTML</span><div class="otext">'+j.comments.map(esc).join("\n")+'</div>';}
+    slot.innerHTML='<div class="out">'+(html||'(aucun JS ni commentaire trouvé)')+'</div>';
+  }catch(e){clearTimeout(to);
+    const net=/Failed to fetch|NetworkError|TypeError/i.test(""+e);
+    const msg=e.name==="AbortError"?"délai dépassé — la cible répond-elle ? (scope ? instance lancée ? réseau/VPN ?)":(net?"serveur injoignable — relance ./launch.sh (le serveur Flask tourne-t-il ?)":("erreur: "+esc(""+e)));
+    slot.innerHTML='<div class="blocked">⛔ '+msg+'</div>';}
+}
+$("#js").onclick=analyzeJS;
+async function authorizeTarget(){
+  const raw=$("#target").value.trim(); if(!raw){toast("saisis une cible");return;}
+  const b=$("#authz"); const old=b.textContent; b.textContent="autorisation…"; b.disabled=true;
+  try{
+    const r=await fetch("/api/scope/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:raw})});
+    const j=await r.json();
+    if(j.ok){toast("✅ autorisée : "+j.host);}
+    else{toast("⛔ "+(j.error||"refusé"));}
+  }catch(e){toast("erreur: "+e);}
+  b.textContent=old; b.disabled=false;
+}
+$("#authz").onclick=authorizeTarget;
+let AUTO_SCOPE=false;
+$("#autoscope").onchange=e=>AUTO_SCOPE=e.target.checked;
+let _scoped="";
+async function ensureScope(){
+  if(!AUTO_SCOPE) return;
+  const raw=$("#target").value.trim(); if(!raw||raw===_scoped) return;
+  const c=new AbortController(); const to=setTimeout(()=>c.abort(),8000);
+  try{ await fetch("/api/scope/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:raw}),signal:c.signal}); _scoped=raw; }catch(e){} finally{ clearTimeout(to); }
+}
 
-const CHAT=[];
-function renderChat(){const log=$("#chatLog");log.replaceChildren();
-  CHAT.forEach(m=>{const msg=document.createElement("div");msg.className="msg "+(m.role==="user"?"user":"ai");msg.textContent=m.content;
-    if(m.role!=="user"){const button=document.createElement("button");button.className="btn sm ghost chatcopy";button.textContent="Copier";button.addEventListener("click",e=>copy(m.content,e.target));msg.appendChild(button);}log.appendChild(msg);});
-  if(CHAT._loading){const wait=document.createElement("div");wait.className="msg ai";wait.textContent="réflexion…";log.appendChild(wait);}
-  log.scrollTop=log.scrollHeight;}
-async function sendChat(){const inp=$("#chatInput");const t=inp.value.trim();if(!t)return;
-  if(!IA_MODEL){toast("choisis un modèle IA en haut à droite");return;}
-  CHAT.push({role:"user",content:t});inp.value="";CHAT._loading=true;renderChat();
-  try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:CHAT.map(m=>({role:m.role,content:m.content})),model:IA_MODEL})});
-    const j=await r.json();CHAT._loading=false;CHAT.push({role:"assistant",content:j.reply||"(vide)"});renderChat();
-  }catch(e){CHAT._loading=false;CHAT.push({role:"assistant",content:"erreur: "+e});renderChat();}}
-$("#chatSend").onclick=sendChat;
-$("#chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
+/* ---- analyse de requête HTTP (déterministe + diff + IA étiquetée) ---- */
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+async function analyzeRequest(){
+  const req=$("#reqA").value.trim();
+  const out=$("#reqOut");
+  if(!req){out.replaceChildren(el("div","blocked","Colle une requête HTTP brute (1re ligne : MÉTHODE /chemin HTTP/1.1)."));return;}
+  out.replaceChildren(el("div","empty","analyse en cours…"));
+  const body={req,resp:$("#respA").value,reqB:$("#reqB").value,respB:$("#respB").value};
+  let j,r;
+  try{r=await fetch("/api/reqanalyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});j=await r.json();}
+  catch(e){out.replaceChildren(el("div","blocked","serveur injoignable"));return;}
+  if(!r.ok){out.replaceChildren(el("div","blocked",j.error||"erreur d'analyse"));return;}
+  renderReqAnalysis(j,out);
+}
+function renderReqAnalysis(j,out){
+  out.replaceChildren();
+  const rep=el("div","ra-report");
+  const rb=el("button","btn sm","💾 Générer rapport .md");rb.onclick=generateReport;
+  const info=el("span","ra-path");info.id="reportPath";
+  rep.append(rb,info);out.appendChild(rep);
+  const r=j.request||{};
+  const chips=el("div","chips");
+  [["méthode",r.method],["chemin",r.path],["hôte",r.host],["body",r.body_kind]].forEach(([k,v])=>{
+    if(v){const c=el("span","chip");c.append(el("b",null,k+" "),document.createTextNode(v));chips.appendChild(c);}});
+  out.appendChild(chips);
+  if(j.entrypoints&&j.entrypoints.length){
+    out.appendChild(el("div","ra-h","Points d'entrée ("+j.entrypoints.length+")"));
+    j.entrypoints.forEach(e=>{
+      const row=el("div","ep");
+      row.append(el("span","k",e.kind),el("span","n",e.name||"(sans nom)"),el("span","v",e.value||""));
+      (e.decoded||[]).forEach(d=>{const dd=el("div","deco");dd.append(el("b",null,d.type+" : "),document.createTextNode(d.value+(d.alg?("   (alg="+d.alg+")"):"")));row.appendChild(dd);});
+      out.appendChild(row);
+    });
+  }
+  if(j.signals&&j.signals.length){
+    out.appendChild(el("div","ra-h","Indices déterministes ("+j.signals.length+") — triés par force"));
+    j.signals.forEach(s=>{
+      const card=el("div","sig s-"+s.strength);
+      const sh=el("div","sh");
+      sh.append(el("span","st",s.strength),el("span","fam",s.family),el("span","ref",s.owasp+" · "+s.wstg),el("span","where",s.where));
+      card.appendChild(sh);
+      [["indice",s.clue],["test",s.test],["observer",s.observe]].forEach(([lab,val])=>{
+        const ln=el("div","line");
+        const txt=el("span","txt");txt.append(el("b",null,lab+" : "),document.createTextNode(val));ln.appendChild(txt);
+        if(lab==="test"){const cb=el("button","btn sm ghost copytest","Copier");cb.onclick=e=>copy(val,e.target);ln.appendChild(cb);}
+        card.appendChild(ln);});
+      out.appendChild(card);
+    });
+  }
+  if(j.diff){
+    out.appendChild(el("div","ra-h","Diff requête A vs B"));
+    const d=el("div","ra-diff");
+    if(j.diff.changed&&j.diff.changed.length){
+      j.diff.changed.forEach(c=>{const row=el("div","row");
+        row.append(document.createTextNode(c.where+"  "),el("span","a","A="+c.a),document.createTextNode("  →  "),el("span","b","B="+c.b));d.appendChild(row);});
+    }else d.appendChild(el("div","muted","aucun point d'entrée ne diffère"));
+    const rp=j.diff.response;
+    if(rp&&rp.added_in_b&&rp.added_in_b.length){
+      d.appendChild(el("div","line","Lignes apparues dans la réponse B (ce que B voit en plus) :"));
+      rp.added_in_b.forEach(l=>d.appendChild(el("div","added",l)));
+    }
+    out.appendChild(d);
+  }
+  if(j.ai){
+    out.appendChild(el("div","ra-h","Hypothèses (IA — à vérifier, non prouvées)"));
+    const box=el("div","ai");box.append(el("div","aitext",j.ai));out.appendChild(box);
+  }
+}
+async function replayRequest(which){
+  const reqSel=which==="B"?"#reqB":"#reqA", respSel=which==="B"?"#respB":"#respA", httpsSel=which==="B"?"#httpsB":"#httpsA";
+  const req=$(reqSel).value.trim();
+  if(!req){toast("colle une requête "+which);return;}
+  const btn=$(which==="B"?"#replayB":"#replayA");const o=btn.textContent;btn.textContent="envoi…";btn.disabled=true;
+  try{
+    const r=await fetch("/api/replay",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({req,https:$(httpsSel).checked,insecure_tls:$(which==="B"?"#insecureTLSB":"#insecureTLSA").checked})});
+    const j=await r.json();
+    if(!r.ok||j.error){toast(j.error||"échec");$(respSel).value="[erreur] "+(j.error||"échec");}
+    else{$(respSel).value=j.response||"";toast("réponse "+which+" : HTTP "+j.status);await analyzeRequest();}
+  }catch(e){toast("serveur injoignable");$(respSel).value="[erreur] serveur injoignable";}
+  btn.textContent=o;btn.disabled=false;
+}
+$("#replayA").onclick=()=>replayRequest("A");
+$("#replayB").onclick=()=>replayRequest("B");
+$("#goReq").onclick=analyzeRequest;
+
+/* ---- rapport .md ---- */
+async function generateReport(){
+  const info=$("#reportPath");if(info)info.textContent=" écriture…";
+  const body={req:$("#reqA").value,resp:$("#respA").value,reqB:$("#reqB").value,respB:$("#respB").value};
+  try{const r=await fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok||j.error){if(info)info.textContent=" "+(j.error||"erreur");return;}
+    if(info){info.replaceChildren(document.createTextNode(" "+j.path+"  "));
+      const cp=el("button","btn sm ghost","copier le chemin");cp.onclick=e=>copy(j.path,e.target);
+      const dl=el("a","btn sm ghost","télécharger");const blob=new Blob([j.markdown],{type:"text/markdown"});dl.href=URL.createObjectURL(blob);dl.download=j.name;
+      info.append(cp,document.createTextNode(" "),dl);}
+    toast("rapport .md écrit");
+  }catch(e){if(info)info.textContent=" serveur injoignable";}
+}
+
+/* ---- proxy (moteur mitmproxy) ---- */
+async function proxyStatus(){
+  try{const j=await(await fetch("/api/proxy/status")).json();
+    const st=$("#pxState");st.classList.toggle("on",!!j.running);
+    st.replaceChildren(el("span","px-dot"),document.createTextNode(j.running?(" actif · port "+j.port+" · "+j.flows_count+" flux"):" arrêté"));
+    const help=$("#pxHelp");
+    if(j.running){help.hidden=false;help.replaceChildren();
+      const l1=el("div",null,"① Navigateur → proxy HTTP ");l1.appendChild(el("code",null,"127.0.0.1:"+j.port));
+      const l2=el("div",null,"② HTTPS → installe le certificat CA : ");l2.appendChild(el("code",null,j.ca));
+      const l3=el("div",null,"   ou, proxy actif, visite ");l3.append(el("code",null,"http://mitm.it"),document.createTextNode(" et installe-le."));
+      help.append(l1,l2,l3);
+    }else help.hidden=true;
+  }catch(e){}
+}
+async function proxyFlows(){
+  try{const j=await(await fetch("/api/proxy/flows")).json();
+    const list=$("#pxList");list.replaceChildren();
+    if(!j.flows||!j.flows.length){list.appendChild(el("div","empty","aucun flux capturé pour l'instant"));return;}
+    const query=$("#pxSearch").value.trim().toLowerCase();
+    const flows=j.flows.slice().reverse().filter(f=>!query||[f.host,f.path,f.method,f.status].join(" ").toLowerCase().includes(query));
+    if(!flows.length){list.appendChild(el("div","empty","aucun flux ne correspond au filtre"));return;}
+    flows.forEach(f=>{
+      const row=el("div","flow");
+      row.append(el("span","m",f.method||""),el("span","u",(f.scheme||"")+"://"+(f.host||"")+(f.path||"")),el("span","s",(f.status==null?"":String(f.status))),el("span","c",f.ctype||""));
+      const rep=el("button","btn sm ghost flow-rep","⤷ Repeater");rep.title="Charger dans le Repeater sans analyser (pour éditer et rejouer)";
+      rep.onclick=ev=>{ev.stopPropagation();loadFlow(f.i,false);};
+      row.append(rep);
+      row.onclick=()=>loadFlow(f.i,true);list.appendChild(row);
+    });
+  }catch(e){}
+}
+async function loadFlow(i,analyze){
+  try{const j=await(await fetch("/api/proxy/flow?i="+i)).json();
+    if(j.error){toast(j.error);return;}
+    $("#reqA").value=j.req||"";$("#respA").value=j.resp||"";$("#reqB").value="";$("#respB").value="";
+    [...document.querySelectorAll('nav.tabs button')].find(x=>x.dataset.p==="next").click();
+    if(analyze){toast("flux chargé — analyse…");analyzeRequest();}
+    else{toast("flux chargé dans le Repeater — édite puis ▶ Rejouer A");$("#reqA").focus();}
+  }catch(e){toast("serveur injoignable");}
+}
+function pxPost(ep){return fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});}
+$("#pxSearch").addEventListener("input",proxyFlows);
+$("#pxStart").onclick=async e=>{const b=e.currentTarget,old=b.textContent;b.disabled=true;b.textContent="Démarrage…";try{const r=await pxPost("/api/proxy/start"),j=await r.json();if(j.error)toast(j.error);else toast("proxy démarré");}catch(_){toast("serveur proxy inaccessible");}finally{b.disabled=false;b.textContent=old;proxyStatus();}};
+$("#pxStop").onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await pxPost("/api/proxy/stop");toast("proxy arrêté");}finally{b.disabled=false;proxyStatus();}};
+$("#pxRefresh").onclick=()=>{proxyStatus();proxyFlows();};
+$("#pxClear").onclick=async()=>{if(!confirm("Effacer les captures locales du proxy ?"))return;await pxPost("/api/proxy/clear");proxyFlows();toast("historique vidé");};
 
 if(location.search.indexOf("demo")>=0){document.getElementById("target").value="http://demo.local:8080/";setTimeout(()=>analyze("recon"),400);}
-loadModels();
 if(location.hash){const b=[...document.querySelectorAll('nav.tabs button')].find(x=>x.dataset.p===location.hash.slice(1));if(b)b.click();}
 </script></body></html>
